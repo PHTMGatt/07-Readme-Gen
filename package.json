@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
+    "build": "echo \"No build step needed for this project\"",
     "test": "node --test test/*.test.js"
   },
   "author": "Bryen Gatt",
