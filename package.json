@@ -1,18 +1,16 @@
 {
-  "name": "static-site",
+  "name": "readme-generator",
   "version": "1.0.0",
-  "description": "",
+  "description": "Answer a few questions, get a formatted README.md",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "build": "echo \"No build step needed for this project\"",
     "test": "node --test test/*.test.js"
   },
-  "author": "",
+  "author": "Bryen Gatt",
   "license": "ISC",
   "dependencies": {
-    "inquirer": "^8.2.4",
-    "static-site": "file:"
+    "inquirer": "^8.2.4"
   }
 }

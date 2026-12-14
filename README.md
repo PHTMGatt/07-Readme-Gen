@@ -1,45 +1,63 @@
 # README Generator
 
-A small Node.js command-line tool that asks you questions about a project and writes a formatted `README.md` from your answers.
+[![CI](https://github.com/PHTMGatt/07-Readme-Gen/actions/workflows/ci.yml/badge.svg)](https://github.com/PHTMGatt/07-Readme-Gen/actions/workflows/ci.yml)
 
-## Status
+A command-line tool that asks 15 questions about a project and writes a formatted `README.md` from the answers.
 
-Coursework project. Checked 2026-11-26 on Windows with Node 26. `npm ci` succeeds and the tool starts and shows its first prompt; a full question run was not repeated. No automated tests.
+**See what it makes:** [docs/example-README.md](docs/example-README.md)
 
-## What it does
+```
+? Please name your Project. Trail Log
+? Please describe the purpose and functionality of this project. Keeps a list of hikes
+? Please select a license applicable to this project. (Use arrow keys)
+> MIT
+  APACHE 2.0
+  Boost 1.0
+```
 
-- **Asks 15 questions** with Inquirer: title, description, screenshot path, deployed link, license, dependencies, features, technologies, GitHub username, email, contributors, testing, video link, usage and installation.
-- **Builds the README** from a template in `utils/generateMarkdown.js`, with a table of contents, a license badge and section, and a "Questions" section linking to your email and GitHub profile.
-- **Licenses:** MIT, Apache 2.0, Boost 1.0, MPL 2.0, BSD 2, BSD 3, or none.
-
-## Tech stack
-
-Node.js (ES modules) and Inquirer 8.
+Solo coursework project by Bryen Gatt. It runs in a terminal, so there is no live site.
 
 ## Run it
 
-Needs Node.js.
+Needs Node.js 22 or newer.
 
 ```bash
+git clone https://github.com/PHTMGatt/07-Readme-Gen.git
+cd 07-Readme-Gen
 npm install
-npm start
+npm start                        # writes output/README.md
+npm start -- docs/my-README.md   # or choose the path
 ```
 
-The tool writes `README.md` into the current working directory, **replacing any README already there**. `npm start` always runs from this project's folder, so it overwrites this repo's own README. To generate a README somewhere else, run the tool from that folder instead:
+It never writes over an existing file. If the path is taken, it says so before asking anything.
+
+## What it does
+
+- **Only writes what you answered:** a blank answer leaves its section out, instead of printing an empty heading or a broken link.
+- **Links that work:** the table of contents is built from the sections in the file, using GitHub's own heading ids.
+- **Licenses:** MIT, Apache 2.0, Boost 1.0, MPL 2.0, BSD 2-Clause, BSD 3-Clause or none, each with a badge and a link.
+- **Checks input:** the project needs a name, and an email has to look like one (or be left blank).
+
+## Test it
 
 ```bash
-cd path/to/your-project
-node path/to/07-Readme-Gen/index.js
+npm test
 ```
 
-There is no automated test suite.
+The tests check that every table-of-contents link has a heading, that blank answers leave nothing behind, that license badges are valid, and that an existing file is never replaced. GitHub Actions runs them on every pull request.
 
-## Known rough edge
+## How it is built
 
-- The section anchors in the generated table of contents do not all match their headings.
+| File | Job |
+|---|---|
+| `index.js` | The questions, and writing the file |
+| `utils/generateMarkdown.js` | Turns the answers into Markdown |
+| `docs/make-example.mjs` | Rebuilds the example README |
 
-## What I learned / built
+Node.js (ES modules) and [Inquirer](https://github.com/SBoudrias/Inquirer.js) 8 for the prompts.
 
-- Building an interactive CLI with Inquirer prompts and handling the answers with promises.
-- Splitting a program into an entry point and a template module, and writing files with Node's `fs` and `path`.
-- Generating Markdown from a template string, including conditional pieces such as the license badge.
+## What I learned
+
+- Building an interactive command-line tool and checking answers as they are typed.
+- Keeping the text-building code apart from the prompts, so it can be tested without a terminal.
+- Opening a file with the `wx` flag, so "does it exist?" and "write it" cannot disagree.

@@ -49,3 +49,14 @@ test("writeToFile creates the folder and never overwrites an existing file", asy
   assert.throws(() => writeToFile(target, "second"), { code: "EEXIST" });
   assert.equal(fs.readFileSync(target, "utf8"), "first");
 });
+
+test("an existing file stops the tool before it asks anything", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const readme = fileURLToPath(new URL("../README.md", import.meta.url));
+  const tool = fileURLToPath(new URL("../index.js", import.meta.url));
+  const run = spawnSync(process.execPath, [tool, readme], { encoding: "utf8", input: "", timeout: 20000 });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /already exists/);
+  assert.doesNotMatch(run.stdout, /name your Project/);
+});

@@ -1,11 +1,10 @@
-// TODO: Include packages needed for this application
 import fs from "fs";
 import inquirer from "inquirer";
 import path from "path";
 import { fileURLToPath } from "url";
 import generateMarkdown from "./utils/generateMarkdown.js";
 
-// TODO: Create an array of questions for user input
+// The questions, in the order they are asked.
 const questions = [
     {
       type: "input",
@@ -103,8 +102,17 @@ export function writeToFile(fileName, data) {
   return target;
 }
 
+const alreadyExists = (fileName) =>
+  `${fileName} already exists. Move it or pass another path: npm start -- my/README.md`;
+
 function init() {
   const fileName = process.argv[2] || path.join("output", "README.md");
+  // Say so before asking 15 questions, not after.
+  if (fs.existsSync(path.resolve(process.cwd(), fileName))) {
+    console.error(alreadyExists(fileName));
+    process.exitCode = 1;
+    return;
+  }
   inquirer
     .prompt(questions)
     .then((responses) => {
@@ -113,7 +121,7 @@ function init() {
     })
     .catch((err) => {
       if (err.code === "EEXIST") {
-        console.error(`${fileName} already exists. Move it or pass another path: npm start -- my/README.md`);
+        console.error(alreadyExists(fileName));
       } else {
         console.error(`Could not write the README: ${err.message}`);
       }
