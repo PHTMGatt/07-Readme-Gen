@@ -1,15 +1,16 @@
-// TODO: Include packages needed for this application
 import fs from "fs";
 import inquirer from "inquirer";
 import path from "path";
+import { fileURLToPath } from "url";
 import generateMarkdown from "./utils/generateMarkdown.js";
 
-// TODO: Create an array of questions for user input
+// The questions, in the order they are asked.
 const questions = [
     {
       type: "input",
       name: "title",
       message: "Please name your Project.",
+      validate: (value) => (value.trim() ? true : "The project needs a name."),
     },
     {
       type: "input",
@@ -57,6 +58,10 @@ const questions = [
       type: "input",
       name: "email",
       message: "Provide a valid email address.",
+      validate: (value) =>
+        !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+          ? true
+          : "That doesn't look like an email address (or leave it blank).",
     },
     {
       type: "input",
@@ -87,21 +92,44 @@ const questions = [
 
   ];
 
-// TODO: Create a function to write README file
-function writeToFile(fileName, data) {
-    return fs.writeFileSync(path.join(process.cwd(), fileName), data);
-  }
+// Writes to output/README.md (or the path given as the first argument),
+// never over an existing file. Running it in this folder used to replace
+// the tool's own README.
+export function writeToFile(fileName, data) {
+  const target = path.resolve(process.cwd(), fileName);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, data, { flag: "wx" });
+  return target;
+}
 
-// TODO: Create a function to initialize app
+const alreadyExists = (fileName) =>
+  `${fileName} already exists. Move it or pass another path: npm start -- my/README.md`;
+
 function init() {
-    inquirer.prompt(questions).then((responses) => {
-      console.log("Gen README.md File...", responses.usage);
-      writeToFile("./README.md", generateMarkdown({ ...responses }));
-    });
+  const fileName = process.argv[2] || path.join("output", "README.md");
+  // Say so before asking 15 questions, not after.
+  if (fs.existsSync(path.resolve(process.cwd(), fileName))) {
+    console.error(alreadyExists(fileName));
+    process.exitCode = 1;
+    return;
   }
+  inquirer
+    .prompt(questions)
+    .then((responses) => {
+      const target = writeToFile(fileName, generateMarkdown(responses));
+      console.log(`README written to ${target}`);
+    })
+    .catch((err) => {
+      if (err.code === "EEXIST") {
+        console.error(alreadyExists(fileName));
+      } else {
+        console.error(`Could not write the README: ${err.message}`);
+      }
+      process.exitCode = 1;
+    });
+}
 
-// Function call to initialize app
-init();
-
-// https://youtu.be/Ka0rxP4GhA0
-// https://github.com/PHTMGatt/07-NodeJS.git
+// Run only when started directly (npm start), not when a test imports it.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  init();
+}
