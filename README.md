@@ -29,7 +29,7 @@ npm start                        # writes output/README.md
 npm start -- docs/my-README.md   # or choose the path
 ```
 
-It never writes over an existing file. If the path is taken, it says so before asking anything.
+The command never writes over an existing file. If the path is taken, it says so before asking anything.
 
 ## What it does
 
