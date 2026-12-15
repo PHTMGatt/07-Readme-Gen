@@ -50,7 +50,7 @@ function generateMarkdown(data) {
   return [
     `# ${filled(data.title) || "Untitled Project"}`,
     badge,
-    "## Table of Contents",
+    toc && "## Table of Contents",
     toc,
     ...sections.map(([heading, body]) => `## ${heading}\n${body}`),
   ].filter(Boolean).join("\n\n") + "\n";
