@@ -26,6 +26,13 @@ test("blank answers leave no empty sections or broken links", () => {
   assert.doesNotMatch(bare, /\]\(\)|undefined|## License|## Screenshot/);
 });
 
+test("a README with no sections has no Table of Contents heading", () => {
+  const bare = generateMarkdown({ title: "X", license: "none" });
+  assert.doesNotMatch(bare, /## Table of Contents/);
+  assert.equal(bare, "# X\n");
+  assert.match(generateMarkdown({ title: "X", license: "none", usage: "npm start" }), /## Table of Contents\n\n\* \[Usage\]\(#usage\)/);
+});
+
 test("license badges are valid shields.io URLs and link to the license", () => {
   assert.match(renderLicenseBadge("APACHE 2.0"), /badge\/license-Apache_2\.0-blue\.svg\)\]\(https:\/\/opensource\.org/);
   assert.match(renderLicenseBadge("BSD 3"), /BSD_3--Clause/);
