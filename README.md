@@ -44,7 +44,7 @@ The command never writes over an existing file. If the path is taken, it says so
 npm test
 ```
 
-The tests check that every table-of-contents link has a heading, that blank answers leave nothing behind, that license badges are valid, and that an existing file is never replaced. GitHub Actions runs them on every pull request.
+The tests check that every table-of-contents link has a heading, that blank answers leave nothing behind, that license badges are valid, and that an existing file is never replaced. GitHub Actions runs them on every push to `main` and on every pull request into it.
 
 ## How it is built
 
